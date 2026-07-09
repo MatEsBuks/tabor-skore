@@ -885,6 +885,10 @@ function toast(msg) {
 function startApp() {
   syncOnline();
 
+  const onFbError = err => {
+    document.getElementById("sbar").textContent = "⚠ Firebase: " + err.message;
+  };
+
   // Scores listener
   fsSnap(fsCol(db,"scores"), snap=>{
     snap.forEach(d=>{allScores[parseInt(d.id)]=d.data();});
@@ -892,14 +896,14 @@ function startApp() {
     if(currentView==="home")   renderHome();
     if(currentView==="lb")     renderLb();
     if(currentView==="groups") renderGroups();
-  });
+  }, onFbError);
 
   // Weights listener – auto-updates leaderboard on all devices
   fsSnap(fsDoc(db,"config","weights"), snap=>{
     if(snap.exists()) weights=snap.data();
     if(currentView==="lb")       renderLb();
     if(currentView==="settings") renderSettings();
-  });
+  }, onFbError);
 
   // Groups listener – always use FIXED_GROUPS for structure, Firebase only stores childIds
   fsSnap(fsDoc(db,"config","groups"), snap=>{
@@ -909,7 +913,7 @@ function startApp() {
       return {...fg, childIds: sg?.childIds||[]};
     });
     if(currentView==="groups") renderGroups();
-  });
+  }, onFbError);
 
   setView("home");
 }
