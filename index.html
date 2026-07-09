@@ -274,7 +274,7 @@ let db, fsSet, fsDoc, fsCol, fsSnap;
 
 let allScores  = {};
 let weights    = {physical:5, cognitive:4, patience:3, leadership:3};
-let userGroups = [];          // [{id,name,childIds}]
+let userGroups = FIXED_GROUPS.map(g=>({...g, childIds:[]}));
 let currentView = "home";
 let prevView    = "home";
 let selectedId  = null;
