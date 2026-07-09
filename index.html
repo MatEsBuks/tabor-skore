@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tábor 2026</title>
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:    #f2ede6; --card:  #fff; --dark:  #1b3a0d;
+  --mid:   #375f27; --light: #5d9944; --accent:#c97a08;
+  --text:  #1e1e1e; --muted: #6b7280; --border:#e0d9d0;
+  --warn:  #d97706; --ok:    #16a34a; --err:   #dc2626;
+}
+html,body { height:100%; }
+body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+       background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent; }
+
+/* ── HEADER ─── */
+.hdr { position:sticky;top:0;z-index:100;background:var(--dark);color:#fff;
+       display:flex;align-items:center;gap:8px;padding:0 14px;height:52px; }
+.hdr-title { font-size:17px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.hdr-back { background:rgba(255,255,255,.15);border:none;color:#fff;min-width:44px;height:44px;
+             border-radius:8px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center; }
+.hdr-gear { background:rgba(255,255,255,.12);border:none;color:rgba(255,255,255,.8);
+             width:36px;height:36px;border-radius:8px;font-size:16px;cursor:pointer;
+             display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+
+/* ── OFFLINE ─── */
+.off-bar { background:var(--err);color:#fff;text-align:center;font-size:12px;
+           font-weight:600;padding:6px 14px;display:none; }
+.off-bar.show { display:block; }
+
+/* ── NAV ─── */
+.nav { display:flex;background:var(--mid); }
+.nav-btn { flex:1;border:none;background:none;color:rgba(255,255,255,.55);
+           font-size:12px;font-weight:600;padding:12px 4px;cursor:pointer;
+           border-bottom:3px solid transparent;transition:.15s;min-height:44px; }
+.nav-btn.active { color:#fff;border-bottom-color:var(--accent); }
+
+/* ── SBAR ─── */
+.sbar { background:var(--mid);color:rgba(255,255,255,.75);text-align:center;font-size:12px;padding:5px 14px; }
+
+/* ── VIEWS ─── */
+.view { padding:10px 12px 60px;max-width:640px;margin:0 auto; }
+
+/* ── CARDS (list) ─── */
+.c-card { background:var(--card);border-radius:13px;padding:13px 15px;margin-bottom:8px;
+          display:flex;align-items:center;gap:11px;cursor:pointer;border:2px solid transparent;
+          transition:border-color .15s;box-shadow:0 1px 4px rgba(0,0,0,.08);min-height:58px; }
+.c-card:active { border-color:var(--light);background:#f9f8f6; }
+.ava { width:42px;height:42px;border-radius:50%;flex-shrink:0;display:flex;
+       align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff; }
+.ava-0{background:#9ca3af;} .ava-p{background:var(--warn);} .ava-ok{background:var(--ok);}
+.ci { flex:1;min-width:0; }
+.ci-name { font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.ci-sub  { font-size:12px;color:var(--muted);margin-top:2px; }
+.ci-stat { font-size:12px;color:var(--muted);text-align:right;white-space:nowrap;flex-shrink:0; }
+
+/* ── FORM ─── */
+.sec { background:var(--card);border-radius:13px;padding:16px;margin-bottom:14px;
+       box-shadow:0 1px 4px rgba(0,0,0,.08); }
+.sec-h   { font-size:15px;font-weight:700;color:var(--dark); }
+.sec-sub { font-size:12px;color:var(--muted);margin-top:3px;margin-bottom:16px; }
+.fld { margin-bottom:16px; }
+.fld:last-child { margin-bottom:0; }
+.fld > label { display:block;font-size:13px;font-weight:600;margin-bottom:7px; }
+.t-row { display:flex;align-items:flex-end;gap:6px; }
+.t-col { display:flex;flex-direction:column;align-items:center;gap:4px; }
+.t-in  { width:80px;padding:11px 5px;border:2px solid var(--border);border-radius:10px;
+          font-size:22px;font-weight:700;text-align:center;background:#fff;
+          -moz-appearance:textfield;touch-action:manipulation; }
+.t-in::-webkit-outer-spin-button,.t-in::-webkit-inner-spin-button{-webkit-appearance:none;}
+.t-in:focus { outline:none;border-color:var(--mid);background:#f7fff5; }
+.t-lbl { font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px; }
+.t-sep { font-size:26px;font-weight:700;color:var(--muted);padding-bottom:20px;line-height:1; }
+.pts-row { display:flex;align-items:center;gap:12px; }
+.pts-in  { width:66px;padding:11px 5px;border:2px solid var(--border);border-radius:10px;
+            font-size:22px;font-weight:700;text-align:center;background:#fff;-moz-appearance:textfield; }
+.pts-in::-webkit-outer-spin-button,.pts-in::-webkit-inner-spin-button{-webkit-appearance:none;}
+.pts-in:focus { outline:none;border-color:var(--mid);background:#f7fff5; }
+.pts-sl { flex:1;-webkit-appearance:none;height:10px;border-radius:5px;background:var(--border);outline:none;cursor:pointer; }
+.pts-sl::-webkit-slider-thumb { -webkit-appearance:none;width:30px;height:30px;border-radius:50%;
+  background:var(--mid);box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer;border:3px solid #fff; }
+.pts-sl::-moz-range-thumb { width:30px;height:30px;border-radius:50%;background:var(--mid);border:3px solid #fff;cursor:pointer; }
+
+/* ── BUTTONS ─── */
+.btn-full { width:100%;padding:17px;background:var(--dark);color:#fff;border:none;
+            border-radius:13px;font-size:16px;font-weight:700;cursor:pointer;min-height:54px;transition:opacity .15s; }
+.btn-full:active { opacity:.8; }
+.btn-sec  { width:100%;padding:13px;background:#fff;color:var(--dark);border:2px solid var(--dark);
+            border-radius:11px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:8px; }
+.btn-sm   { padding:8px 14px;border-radius:8px;border:2px solid var(--border);background:#fff;
+            font-size:13px;font-weight:600;cursor:pointer;color:var(--text); }
+.btn-sm:active { background:#f3f4f6; }
+
+/* ── LEADERBOARD ─── */
+.lb-card { background:var(--card);border-radius:13px;padding:13px 15px;margin-bottom:8px;
+           display:flex;align-items:center;gap:11px;box-shadow:0 1px 4px rgba(0,0,0,.08);
+           cursor:pointer;border:2px solid transparent;transition:border-color .15s; }
+.lb-card:active { border-color:var(--light); }
+.medal { width:40px;height:40px;border-radius:50%;display:flex;align-items:center;
+         justify-content:center;font-size:16px;font-weight:800;flex-shrink:0; }
+.m1{background:#fbbf24;color:#78350f;} .m2{background:#d1d5db;color:#374151;}
+.m3{background:#cd7f32;color:#fff;}    .mn{background:#f3f4f6;color:#6b7280;font-size:13px;}
+.lb-info { flex:1;min-width:0; }
+.lb-name { font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.lb-det  { font-size:11px;color:var(--muted);margin-top:3px; }
+.lb-score { text-align:right;flex-shrink:0; }
+.lb-tot  { font-size:24px;font-weight:800;color:var(--dark);line-height:1; }
+.lb-max  { font-size:11px;color:var(--muted); }
+
+/* ── GROUPS ─── */
+.grp-hdr-row { display:flex;align-items:center;gap:8px;margin-bottom:12px; }
+.grp-new-row { display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap; }
+.grp-new-btn { padding:10px 18px;border-radius:24px;border:2px dashed var(--border);
+               background:#fff;font-size:13px;font-weight:700;cursor:pointer;color:var(--dark); }
+.grp-new-btn:active { background:#f3f4f6; }
+.grp-list-hdr { font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;
+                letter-spacing:.6px;margin:16px 0 8px; }
+.grp-child-row { background:var(--card);border-radius:11px;padding:11px 13px;margin-bottom:6px;
+                 display:flex;align-items:center;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.07); }
+.grp-child-info { flex:1;min-width:0; }
+.grp-child-name  { font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.grp-child-score { font-size:11px;color:var(--muted);margin-top:1px; }
+.grp-btns { display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap; }
+.grp-btn { width:30px;height:30px;border-radius:50%;border:2px solid var(--border);
+           font-size:11px;font-weight:800;cursor:pointer;background:transparent;color:var(--muted);
+           display:flex;align-items:center;justify-content:center;transition:.12s; }
+.grp-btn.on { color:#fff;border-color:transparent; }
+.grp-none-btn { font-size:14px; }
+
+/* analysis */
+.an-divider { display:flex;align-items:center;gap:10px;margin:20px 0 14px;
+              font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px; }
+.an-divider::before,.an-divider::after { content:'';flex:1;height:1px;background:var(--border); }
+.an-grp-card { background:var(--card);border-radius:12px;padding:14px;margin-bottom:8px;
+               box-shadow:0 1px 3px rgba(0,0,0,.07);border-left:4px solid var(--border); }
+.an-grp-name { font-size:14px;font-weight:700;margin-bottom:4px; }
+.an-grp-stat { font-size:12px;color:var(--muted); }
+.an-bar-wrap { height:8px;background:var(--border);border-radius:4px;margin:8px 0 4px; }
+.an-bar { height:8px;border-radius:4px; }
+.an-imb { background:var(--card);border-radius:12px;padding:14px 16px;margin-bottom:12px;
+           box-shadow:0 1px 3px rgba(0,0,0,.07);display:flex;align-items:center;gap:12px; }
+.an-imb-icon { font-size:24px;flex-shrink:0; }
+.an-imb-label { font-size:13px;font-weight:700;color:var(--dark); }
+.an-imb-sub   { font-size:12px;color:var(--muted);margin-top:2px; }
+.swap-card { background:#f0fdf4;border:2px solid #16a34a;border-radius:12px;
+             padding:12px 14px;margin-bottom:8px; }
+.swap-title { font-size:13px;font-weight:700;color:#15803d;margin-bottom:4px; }
+.swap-det   { font-size:13px;color:var(--text); }
+.swap-gain  { font-size:11px;color:var(--ok);margin-top:3px;font-weight:600; }
+.opt-card   { background:#eff6ff;border:2px solid #3b82f6;border-radius:12px;
+              padding:12px 14px;margin-bottom:8px; }
+.opt-grp    { margin-bottom:8px;font-size:13px; }
+.opt-grp:last-child { margin-bottom:0; }
+.opt-grp-name { font-weight:700;margin-bottom:3px; }
+.opt-names  { color:var(--muted);line-height:1.5; }
+.warn-box { background:#fffbeb;border:2px solid var(--warn);border-radius:12px;
+            padding:12px 16px;margin-bottom:12px;font-size:13px;color:#92400e; }
+
+/* settings */
+.w-row { display:flex;justify-content:space-between;align-items:center;margin-bottom:6px; }
+.w-val { font-size:20px;font-weight:800;color:var(--dark); }
+.w-formula { background:#f9f7f3;border-radius:8px;padding:11px 14px;
+             font-size:12px;color:var(--muted);line-height:1.7;margin-top:12px; }
+
+/* ── MISC ─── */
+.toast { position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(90px);
+         background:#1f2937;color:#fff;padding:12px 24px;border-radius:24px;font-size:14px;
+         z-index:999;transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .2s;
+         opacity:0;pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center; }
+.toast.show { transform:translateX(-50%) translateY(0);opacity:1; }
+.empty-state { text-align:center;padding:40px 20px;color:var(--muted); }
+.empty-state .big { font-size:36px;margin-bottom:12px; }
+.empty-state p { font-size:14px;line-height:1.6;margin-bottom:20px; }
+.hidden { display:none !important; }
+@media (min-width:480px) { .view { padding-left:20px;padding-right:20px; } }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <div class="hdr">
+    <button id="hdrBack" class="hdr-back hidden" onclick="navBack()">←</button>
+    <div id="hdrTitle" class="hdr-title">Tábor 2026</div>
+    <button class="hdr-gear" onclick="goSettings()" title="Nastavení">⚙</button>
+  </div>
+
+  <div id="offBar" class="off-bar">⚠ Offline – změny se synchronizují po připojení</div>
+
+  <div id="navBar" class="nav">
+    <button class="nav-btn active" onclick="goHome()">👦 Účastníci</button>
+    <button class="nav-btn" onclick="goLb()">🏆 Výsledky</button>
+    <button class="nav-btn" onclick="goGroups()">👥 Skupiny</button>
+  </div>
+
+  <div class="sbar" id="sbar">Připojuji se…</div>
+
+  <div id="vHome"     class="view"></div>
+  <div id="vChild"    class="view hidden"></div>
+  <div id="vLb"       class="view hidden"></div>
+  <div id="vGroups"   class="view hidden"></div>
+  <div id="vSettings" class="view hidden"></div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+/* ════════════════════════════════════════════════════════
+   DATA
+════════════════════════════════════════════════════════ */
+const CHILDREN = [
+  {id:1,  name:"Vilém Španihel",         age:10  },
+  {id:2,  name:"Jáchym Španihel",        age:8   },
+  {id:3,  name:"Jan Bušta",              age:9.5 },
+  {id:4,  name:"Jakub Bušta",            age:7.5 },
+  {id:5,  name:"Karolína Vaňková",       age:11  },
+  {id:6,  name:"Jorina Hakl",            age:7   },
+  {id:7,  name:"Mariana Pleskotová",     age:12  },
+  {id:8,  name:"Šárka Hutařová",         age:8   },
+  {id:9,  name:"Anežka Latzková",        age:10  },
+  {id:10, name:"Samuel Setnička",        age:10  },
+  {id:11, name:"Agáta Gajdošová",        age:11  },
+  {id:12, name:"Adam Žárský",            age:8   },
+  {id:13, name:"Eva Řačáková",           age:12  },
+  {id:14, name:"Julie Řačáková",         age:9   },
+  {id:15, name:"Meda Řačáková",          age:7   },
+  {id:16, name:"Max Wawryczek",          age:7   },
+  {id:17, name:"Václav Lanča",           age:7   },
+  {id:18, name:"Terezie Makovská",       age:11  },
+  {id:19, name:"Zora Gajdošová",         age:12  },
+  {id:20, name:"Rozálie Judlová",        age:11  },
+  {id:21, name:"Jael Dračková",          age:9   },
+  {id:22, name:"Lada Hančilová",         age:12  },
+  {id:23, name:"Marie Anna Matoušková",  age:12  },
+  {id:24, name:"Jan Mikuláš Matoušek",   age:9   },
+  {id:25, name:"Marta Novotná",          age:12  },
+  {id:26, name:"Evelina Stratilová",     age:12  },
+  {id:27, name:"Jolana Stratilová",      age:10  },
+];
+
+const PHYS = [
+  {key:"roots",  label:"Kořeny a zával"},
+  {key:"spider", label:"Pavučina"},
+  {key:"gas",    label:"Nebezpečné plyny"},
+  {key:"mole",   label:"Zahnat krtka"},
+  {key:"rocks",  label:"Ostré kameny / štíři"},
+  {key:"fall",   label:"Padající kamení"},
+];
+
+const GRP_COLORS = ["#dc2626","#16a34a","#2563eb","#f59e0b"];
+
+const FIXED_GROUPS = [
+  {id:"grp_red",    name:"Červení"},
+  {id:"grp_green",  name:"Zelení"},
+  {id:"grp_blue",   name:"Modří"},
+  {id:"grp_yellow", name:"Žlutí"},
+];
+
+const FB_CFG = {
+  apiKey:            "AIzaSyA_w0i9lxdvOJcmnWdoa7ab-McpXJQQvlc",
+  authDomain:        "tabor2026-bd9aa.firebaseapp.com",
+  projectId:         "tabor2026-bd9aa",
+  storageBucket:     "tabor2026-bd9aa.firebasestorage.app",
+  messagingSenderId: "805679329681",
+  appId:             "1:805679329681:web:a28cf87c0ed2f3278c6a30",
+};
+
+/* ════════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════════ */
+let db, fsSet, fsDoc, fsCol, fsSnap;
+
+let allScores  = {};
+let weights    = {physical:5, cognitive:4, patience:3, leadership:3};
+let userGroups = [];          // [{id,name,childIds}]
+let currentView = "home";
+let prevView    = "home";
+let selectedId  = null;
+let showOptimal = false;
+
+/* ── AUTO-SAVE ── */
+let _asSaveTimer = null;
+
+function scheduleAutoSave() {
+  clearTimeout(_asSaveTimer);
+  setSaveIndicator("⏳", "Ukládám…", "var(--muted)");
+  _asSaveTimer = setTimeout(doSave, 1200);
+}
+window.scheduleAutoSave = scheduleAutoSave;
+
+function setSaveIndicator(icon, msg, color) {
+  const el = document.getElementById("saveInd");
+  if (el) { el.innerHTML = `<span style="color:${color}">${icon} ${msg}</span>`; }
+}
+
+async function doSave() {
+  const childId = selectedId; if (!childId) return;
+  const sc = collectFormData();
+  allScores[childId] = sc; updateSbar();
+  try {
+    await fsSet(fsDoc(db, "scores", String(childId)), sc);
+    setSaveIndicator("✓", navigator.onLine ? "Uloženo" : "Uloženo offline", "var(--ok)");
+    setTimeout(() => setSaveIndicator("", "", ""), 2500);
+  } catch(e) {
+    setSaveIndicator("✗", "Chyba uložení", "var(--err)");
+  }
+}
+window.doSave = doSave;
+
+function collectFormData() {
+  const sc = {};
+  PHYS.forEach(d => {
+    const m = document.getElementById(`p_${d.key}_m`)?.value;
+    const s = document.getElementById(`p_${d.key}_s`)?.value;
+    sc[`p_${d.key}_m`] = m != null && m !== "" ? parseFloat(m) : null;
+    sc[`p_${d.key}_s`] = s != null && s !== "" ? parseFloat(s) : null;
+  });
+  const cm = document.getElementById("c_m")?.value;
+  const cs = document.getElementById("c_s")?.value;
+  sc.c_m = cm != null && cm !== "" ? parseFloat(cm) : null;
+  sc.c_s = cs != null && cs !== "" ? parseFloat(cs) : null;
+  sc.patience   = parseInt(document.getElementById("pat_n")?.value) || null;
+  sc.leadership = parseInt(document.getElementById("lea_n")?.value) || null;
+  return sc;
+}
+
+/* ════════════════════════════════════════════════════════
+   FIREBASE
+════════════════════════════════════════════════════════ */
+async function initFirebase() {
+  const {initializeApp, getApps} =
+    await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+  const {initializeFirestore, persistentLocalCache,
+         collection, onSnapshot, setDoc, doc} =
+    await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+
+  const app = getApps().length ? getApps()[0] : initializeApp(FB_CFG);
+  db    = initializeFirestore(app, {localCache: persistentLocalCache()});
+  fsCol = collection; fsSnap = onSnapshot; fsSet = setDoc; fsDoc = doc;
+}
+
+/* ════════════════════════════════════════════════════════
+   ONLINE / OFFLINE
+════════════════════════════════════════════════════════ */
+const syncOnline = () =>
+  document.getElementById("offBar").classList.toggle("show", !navigator.onLine);
+window.addEventListener("online",  syncOnline);
+window.addEventListener("offline", syncOnline);
+
+/* ════════════════════════════════════════════════════════
+   HELPERS
+════════════════════════════════════════════════════════ */
+function toSec(m, s) {
+  const mm = parseInt(m)||0, ss = parseFloat(s)||0;
+  return (mm===0 && ss===0) ? null : mm*60+ss;
+}
+
+function scoreStatus(sc) {
+  if (!sc) return {done:0,total:9};
+  let done = 0;
+  PHYS.forEach(d => { if (toSec(sc[`p_${d.key}_m`],sc[`p_${d.key}_s`])!=null) done++; });
+  if (toSec(sc.c_m,sc.c_s)!=null) done++;
+  if (sc.patience   != null) done++;
+  if (sc.leadership != null) done++;
+  return {done, total:9};
+}
+const isComplete = sc => { const {done,total}=scoreStatus(sc); return done===total; };
+
+function initials(name) { return name.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase(); }
+
+function updateSbar() {
+  const n = CHILDREN.filter(c=>isComplete(allScores[c.id])).length;
+  document.getElementById("sbar").textContent = `Hotovo: ${n} / ${CHILDREN.length} dětí`;
+}
+
+/* ════════════════════════════════════════════════════════
+   ALGORITHM
+════════════════════════════════════════════════════════ */
+function calcAll() {
+  const wTot = Object.values(weights).reduce((a,b)=>a+b,0);
+  const physB = {}; PHYS.forEach(d=>{physB[d.key]=[];}); const cogB=[];
+
+  CHILDREN.forEach(c=>{
+    const sc=allScores[c.id]||{};
+    PHYS.forEach(d=>{ const t=toSec(sc[`p_${d.key}_m`],sc[`p_${d.key}_s`]); if(t!=null) physB[d.key].push(t); });
+    const ct=toSec(sc.c_m,sc.c_s); if(ct!=null) cogB.push(ct);
+  });
+
+  function norm(t,arr) {
+    if(!arr.length) return 5;
+    const mn=Math.min(...arr),mx=Math.max(...arr);
+    return mx===mn ? 10 : ((mx-t)/(mx-mn))*10;
+  }
+
+  return CHILDREN.map(c=>{
+    const sc=allScores[c.id]||{};
+    const pn=PHYS.map(d=>{ const t=toSec(sc[`p_${d.key}_m`],sc[`p_${d.key}_s`]); return t!=null?norm(t,physB[d.key]):null; });
+    const vp=pn.filter(x=>x!=null);
+    const physAvg   = vp.length ? vp.reduce((a,b)=>a+b,0)/vp.length : null;
+    const ct        = toSec(sc.c_m,sc.c_s);
+    const cogScore  = ct!=null ? norm(ct,cogB) : null;
+    const patience  = sc.patience   ?? null;
+    const leadership= sc.leadership ?? null;
+    const total = (physAvg!=null&&cogScore!=null&&patience!=null&&leadership!=null)
+      ? (physAvg*weights.physical+cogScore*weights.cognitive+patience*weights.patience+leadership*weights.leadership)/wTot
+      : null;
+    return {...c, physAvg, cogScore, patience, leadership, total};
+  });
+}
+
+/* ════════════════════════════════════════════════════════
+   GROUP ALGORITHM
+════════════════════════════════════════════════════════ */
+function grpColor(idx) { return GRP_COLORS[idx % GRP_COLORS.length]; }
+
+function childGroup(childId) {
+  const g = userGroups.find(g=>g.childIds.includes(childId));
+  return g ? {group:g, idx:userGroups.indexOf(g)} : null;
+}
+
+function groupMean(g, results) {
+  const sc = g.childIds.map(id=>results.find(r=>r.id===id)?.total).filter(s=>s!=null);
+  return sc.length ? sc.reduce((a,b)=>a+b,0)/sc.length : null;
+}
+
+function calcImbalance(groups, results) {
+  const means = groups.map(g=>groupMean(g,results)).filter(m=>m!=null);
+  if (means.length<2) return 0;
+  const gm = means.reduce((a,b)=>a+b,0)/means.length;
+  return Math.sqrt(means.reduce((a,b)=>a+(b-gm)**2,0)/means.length);
+}
+
+function optimalGroups(results) {
+  const n = userGroups.length; if(!n) return [];
+  const scored   = results.filter(r=>r.total!=null).sort((a,b)=>b.total-a.total);
+  const unscored = results.filter(r=>r.total==null);
+  const opt = userGroups.map(g=>({...g, childIds:[]}));
+  scored.forEach((c,i)=>{
+    const round=Math.floor(i/n);
+    const pos = round%2===0 ? i%n : n-1-(i%n);
+    opt[pos].childIds.push(c.id);
+  });
+  unscored.forEach((c,i)=>{ opt[i%n].childIds.push(c.id); });
+  return opt;
+}
+
+function suggestSwaps(results, maxN=4) {
+  const base = calcImbalance(userGroups, results);
+  const out  = [];
+  for (let i=0;i<userGroups.length;i++) {
+    for (let j=i+1;j<userGroups.length;j++) {
+      for (const ci of userGroups[i].childIds) {
+        for (const cj of userGroups[j].childIds) {
+          const ng = userGroups.map((g,idx)=>{
+            if(idx===i) return {...g, childIds:g.childIds.map(id=>id===ci?cj:id)};
+            if(idx===j) return {...g, childIds:g.childIds.map(id=>id===cj?ci:id)};
+            return g;
+          });
+          const gain = base - calcImbalance(ng, results);
+          if (gain>0.005) out.push({
+            nameA:CHILDREN.find(c=>c.id===ci)?.name,
+            nameB:CHILDREN.find(c=>c.id===cj)?.name,
+            gA:userGroups[i].name, gB:userGroups[j].name,
+            gain,
+          });
+        }
+      }
+    }
+  }
+  return out.sort((a,b)=>b.gain-a.gain).slice(0,maxN);
+}
+
+/* ════════════════════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════════════════════ */
+const VIEWS = ["vHome","vChild","vLb","vGroups","vSettings"];
+
+function setView(v, childId, from) {
+  prevView    = from ?? currentView;
+  currentView = v;
+  selectedId  = childId ?? null;
+
+  VIEWS.forEach(id => document.getElementById(id).classList.toggle("hidden", id!==("v"+cap(v))));
+  document.getElementById("navBar").classList.toggle("hidden", v==="child"||v==="settings");
+  document.getElementById("hdrBack").classList.toggle("hidden", v==="home"||v==="lb"||v==="groups");
+
+  document.querySelectorAll(".nav-btn").forEach((b,i)=>{
+    b.classList.toggle("active",
+      (i===0&&v==="home")||(i===1&&v==="lb")||(i===2&&v==="groups"));
+  });
+
+  const titles = {home:"Tábor 2026", child:CHILDREN.find(c=>c.id===childId)?.name||"",
+                  lb:"Výsledky", groups:"Skupiny", settings:"Nastavení"};
+  document.getElementById("hdrTitle").textContent = titles[v]||"";
+
+  if (v==="home")     renderHome();
+  if (v==="child")    renderForm(childId);
+  if (v==="lb")       renderLb();
+  if (v==="groups")   renderGroups();
+  if (v==="settings") renderSettings();
+}
+
+function cap(s) { return s.charAt(0).toUpperCase()+s.slice(1); }
+
+window.navBack    = () => setView(prevView);
+window.goHome     = () => setView("home");
+window.goLb       = () => setView("lb");
+window.goGroups   = () => setView("groups");
+window.goSettings = () => { if (currentView !== "settings") setView("settings", null, currentView); };
+window.openChild  = (id, from) => setView("child", id, from??currentView);
+
+/* ════════════════════════════════════════════════════════
+   RENDER: HOME
+════════════════════════════════════════════════════════ */
+function renderHome() {
+  document.getElementById("vHome").innerHTML = CHILDREN.map(c=>{
+    const sc=allScores[c.id]; const {done,total}=scoreStatus(sc);
+    const cls  = done===0?"ava-0":done===total?"ava-ok":"ava-p";
+    const stat = done===0?"Nezačato":done===total?"✓ Hotovo":`${done}/${total}`;
+    return `<div class="c-card" onclick="openChild(${c.id},'home')">
+      <div class="ava ${cls}">${initials(c.name)}</div>
+      <div class="ci"><div class="ci-name">${c.name}</div><div class="ci-sub">${c.age} let</div></div>
+      <div class="ci-stat">${stat}</div>
+    </div>`;
+  }).join("");
+}
+
+/* ════════════════════════════════════════════════════════
+   RENDER: FORM
+════════════════════════════════════════════════════════ */
+function tInput(pfx, mV, sV) {
+  return `<div class="t-row">
+    <div class="t-col">
+      <input class="t-in" type="number" min="0" max="99" placeholder="0"
+             value="${mV??""}" id="${pfx}_m" inputmode="numeric" oninput="scheduleAutoSave()">
+      <span class="t-lbl">min</span>
+    </div>
+    <span class="t-sep">:</span>
+    <div class="t-col">
+      <input class="t-in" type="number" min="0" max="59" step="0.1" placeholder="00.0"
+             value="${sV??""}" id="${pfx}_s" inputmode="decimal" oninput="scheduleAutoSave()">
+      <span class="t-lbl">sek</span>
+    </div>
+  </div>`;
+}
+
+function ptsInput(id, val) {
+  const v = val??5;
+  return `<div class="pts-row">
+    <input class="pts-sl" type="range" min="1" max="10" step="1" value="${v}" id="${id}_sl"
+           oninput="syncPts('${id}',this.value)">
+    <input class="pts-in" type="number" min="1" max="10" value="${v}" id="${id}_n"
+           inputmode="numeric" oninput="syncPts('${id}',this.value)">
+  </div>`;
+}
+
+window.syncPts = (id,v) => {
+  const n=Math.min(10,Math.max(1,parseInt(v)||1));
+  document.getElementById(`${id}_sl`).value=n;
+  document.getElementById(`${id}_n`).value=n;
+  scheduleAutoSave();
+};
+
+function renderForm(childId) {
+  const sc = allScores[childId]||{};
+  document.getElementById("vChild").innerHTML = `
+    <div class="sec">
+      <div class="sec-h">💪 Fyzická zdatnost</div>
+      <div class="sec-sub">Čas – méně je lepší · váha ${weights.physical}</div>
+      ${PHYS.map(d=>`<div class="fld"><label>${d.label}</label>${tInput("p_"+d.key,sc[`p_${d.key}_m`],sc[`p_${d.key}_s`])}</div>`).join("")}
+    </div>
+    <div class="sec">
+      <div class="sec-h">🧠 Kreativita / Kognitivní schopnosti</div>
+      <div class="sec-sub">Čas – méně je lepší · váha ${weights.cognitive}</div>
+      <div class="fld"><label>Výsledný čas</label>${tInput("c",sc.c_m,sc.c_s)}</div>
+    </div>
+    <div class="sec">
+      <div class="sec-h">🧘 Trpělivost</div>
+      <div class="sec-sub">Body 1–10, kde 10 je nejlepší · váha ${weights.patience}</div>
+      <div class="fld">${ptsInput("pat",sc.patience)}</div>
+    </div>
+    <div class="sec">
+      <div class="sec-h">👑 Vůdčí schopnosti</div>
+      <div class="sec-sub">Body 1–10, kde 10 je nejlepší · váha ${weights.leadership}</div>
+      <div class="fld">${ptsInput("lea",sc.leadership)}</div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;margin-bottom:2px;padding:0 2px">
+      <span id="saveInd" style="font-size:13px"></span>
+      <button class="btn-sec" style="width:auto;padding:10px 18px" onclick="doSave()">💾 Uložit teď</button>
+    </div>`;
+}
+
+
+/* ════════════════════════════════════════════════════════
+   RENDER: LEADERBOARD
+════════════════════════════════════════════════════════ */
+function renderLb() {
+  const res     = calcAll();
+  const ranked  = res.filter(r=>r.total!==null).sort((a,b)=>{
+    const d=b.total-a.total; if(Math.abs(d)>0.0001) return d; return b.age-a.age;
+  });
+  const waiting = res.filter(r=>r.total===null);
+
+  const chip = `<div style="display:inline-flex;align-items:center;gap:6px;background:#f0fdf4;
+    border:1.5px solid var(--ok);border-radius:20px;padding:5px 12px;font-size:12px;
+    font-weight:600;color:#15803d;margin-bottom:12px">
+    📊 Průběžné výsledky &nbsp;·&nbsp; ${ranked.length} / ${CHILDREN.length} ohodnoceno
+  </div>`;
+
+  let html = ranked.length===0
+    ? chip+`<div class="empty-state"><div class="big">🏁</div><p>Zatím žádné dokončené výsledky.<br>Skóre se zobrazí, jakmile dítě dokončí všechny disciplíny.</p></div>`
+    : chip;
+
+  ranked.forEach((c,i)=>{
+    const r=i+1;
+    const mCls=r===1?"m1":r===2?"m2":r===3?"m3":"mn";
+    const mLbl=r===1?"🥇":r===2?"🥈":r===3?"🥉":String(r);
+    const tot =c.total.toFixed(2);
+    const ph  =c.physAvg  !=null?c.physAvg.toFixed(1) :"–";
+    const cg  =c.cogScore !=null?c.cogScore.toFixed(1):"–";
+    const pt  =c.patience ??       "–";
+    const ld  =c.leadership??      "–";
+    html+=`<div class="lb-card" onclick="openChild(${c.id},'lb')">`+
+      `<div class="medal ${mCls}">${mLbl}</div>`+
+      `<div class="lb-info"><div class="lb-name">${c.name}</div>`+
+      `<div class="lb-det">${c.age} let · 💪${ph} · 🧠${cg} · 🧘${pt} · 👑${ld}</div></div>`+
+      `<div class="lb-score"><div class="lb-tot">${tot}</div><div class="lb-max">/ 10</div></div>`+
+      `</div>`;
+  });
+
+  if (waiting.length>0) {
+    html+=`<div style="display:flex;align-items:center;gap:8px;margin:16px 0 10px;
+      font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px">
+      <span style="flex:1;height:1px;background:var(--border)"></span>
+      Čeká na výsledky (${waiting.length})
+      <span style="flex:1;height:1px;background:var(--border)"></span>
+    </div>`;
+    waiting.sort((a,b)=>a.name.localeCompare(b.name,"cs")).forEach(c=>{
+      const {done,total}=scoreStatus(allScores[c.id]);
+      const prog = done>0?`${done}/${total} disciplín`:"Nezačato";
+      html+=`<div class="lb-card" style="opacity:.45" onclick="openChild(${c.id},'lb')">`+
+        `<div class="medal mn">…</div>`+
+        `<div class="lb-info"><div class="lb-name">${c.name}</div>`+
+        `<div class="lb-det">${c.age} let · ${prog}</div></div>`+
+        `<div class="lb-score"><div class="lb-tot" style="color:var(--muted)">–</div><div class="lb-max">/ 10</div></div>`+
+        `</div>`;
+    });
+  }
+
+  document.getElementById("vLb").innerHTML = html;
+}
+
+
+/* ════════════════════════════════════════════════════════
+   RENDER: GROUPS
+════════════════════════════════════════════════════════ */
+function renderGroups() {
+  const el = document.getElementById("vGroups");
+  const results = calcAll();
+
+  // ── group header pills ──
+  let grpHdr = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">`;
+  userGroups.forEach((g,i)=>{
+    const mean = groupMean(g,results);
+    grpHdr += `<div style="display:inline-flex;align-items:center;gap:6px;background:${grpColor(i)}18;
+      border:2px solid ${grpColor(i)};border-radius:20px;padding:5px 12px">
+      <span style="width:9px;height:9px;border-radius:50%;background:${grpColor(i)};display:inline-block"></span>
+      <span style="font-weight:700;font-size:13px;color:${grpColor(i)}">${g.name}</span>
+      <span style="font-size:11px;color:var(--muted)">${g.childIds.length}d${mean!=null?" · "+mean.toFixed(1):""}</span>
+    </div>`;
+  });
+  grpHdr += `</div>`;
+
+  // ── child assignment list ──
+  const unassigned = CHILDREN.filter(c=>!childGroup(c.id));
+  let unassignedNote = "";
+  if (unassigned.length>0) {
+    unassignedNote = `<div class="warn-box">⚠ ${unassigned.length} ${unassigned.length===1?"dítě":"děti"} ${unassigned.length===1?"není přiřazeno":"nejsou přiřazeny"} do žádné skupiny.</div>`;
+  }
+
+  // sort: unassigned first, then by group
+  const sorted = [...CHILDREN].sort((a,b)=>{
+    const ga=childGroup(a.id), gb=childGroup(b.id);
+    if(!ga&&!gb) return 0; if(!ga) return -1; if(!gb) return 1;
+    return ga.idx-gb.idx || a.name.localeCompare(b.name);
+  });
+
+  const childRows = sorted.map(c=>{
+    const res = results.find(r=>r.id===c.id);
+    const score = res?.total!=null ? res.total.toFixed(2) : "bez skóre";
+    const cg = childGroup(c.id);
+    const btns = userGroups.map((g,i)=>{
+      const active = cg?.group.id===g.id;
+      return `<button class="grp-btn${active?" on":""}"
+        style="${active?`background:${grpColor(i)};border-color:${grpColor(i)}`:`color:${grpColor(i)};border-color:${grpColor(i)}50`}"
+        onclick="assignChild(${c.id},'${g.id}')">${g.name.charAt(0)}</button>`;
+    }).join("");
+    const noneBtn = `<button class="grp-btn grp-none-btn${!cg?" on":""}" onclick="assignChild(${c.id},null)">–</button>`;
+    return `<div class="grp-child-row">
+      <div class="grp-child-info">
+        <div class="grp-child-name">${c.name}</div>
+        <div class="grp-child-score">${c.age} let · ${score}</div>
+      </div>
+      <div class="grp-btns">${btns}${noneBtn}</div>
+    </div>`;
+  }).join("");
+
+  // ── analysis ──
+  const imb = calcImbalance(userGroups, results);
+  const imbIcon = imb<0.3?"🟢":imb<0.7?"🟡":"🔴";
+  const imbText = imb<0.3?"Skupiny jsou dobře vyvážené.":imb<0.7?"Mírná nerovnováha.":"Výrazná nerovnováha – doporučuji úpravy.";
+  const imbNum  = imb.toFixed(3);
+
+  let anHtml = `<div class="an-divider">Analýza vyváženosti</div>`;
+
+  if (unassigned.length===CHILDREN.length) {
+    anHtml += `<div class="warn-box">Přiřaď nejdříve děti do skupin.</div>`;
+  } else {
+    // Group stat cards
+    userGroups.forEach((g,i)=>{
+      const sc = g.childIds.map(id=>results.find(r=>r.id===id)?.total).filter(s=>s!=null);
+      const mean = sc.length ? sc.reduce((a,b)=>a+b,0)/sc.length : null;
+      const mn   = sc.length ? Math.min(...sc) : null;
+      const mx   = sc.length ? Math.max(...sc) : null;
+      const pct  = mean!=null ? (mean/10*100).toFixed(0) : 0;
+      anHtml += `<div class="an-grp-card" style="border-left-color:${grpColor(i)}">
+        <div class="an-grp-name" style="color:${grpColor(i)}">${g.name}</div>
+        <div class="an-grp-stat">${g.childIds.length} dětí${mean!=null?" · průměr "+mean.toFixed(2):""}${mn!=null?" · rozptyl "+mn.toFixed(1)+"–"+mx.toFixed(1):""}</div>
+        <div class="an-bar-wrap"><div class="an-bar" style="width:${pct}%;background:${grpColor(i)}"></div></div>
+      </div>`;
+    });
+
+    // Imbalance indicator
+    anHtml += `<div class="an-imb">
+      <div class="an-imb-icon">${imbIcon}</div>
+      <div><div class="an-imb-label">Nerovnováha: ${imbNum}</div>
+           <div class="an-imb-sub">${imbText}</div></div>
+    </div>`;
+
+    // Swap suggestions
+    if (imb > 0.05) {
+      const swaps = suggestSwaps(results);
+      if (swaps.length) {
+        anHtml += `<div class="an-grp-name" style="margin-bottom:8px;font-size:13px;color:var(--muted)">Navrhované výměny:</div>`;
+        swaps.forEach((s,i)=>{ anHtml+=`<div class="swap-card">
+          <div class="swap-title">Výměna ${i+1}</div>
+          <div class="swap-det">↔ <strong>${s.nameA}</strong> (${s.gA}) ⟷ <strong>${s.nameB}</strong> (${s.gB})</div>
+          <div class="swap-gain">Zlepší rovnováhu o ${s.gain.toFixed(3)} bodu</div>
+        </div>`; });
+      }
+    }
+
+    // Optimal
+    anHtml += `<button class="btn-sec" onclick="toggleOptimal()">${showOptimal?"▲ Skrýt":"▼ Zobrazit"} algoritmické rozdělení</button>`;
+    if (showOptimal) {
+      const opt = optimalGroups(results);
+      const optImb = calcImbalance(opt, results);
+      anHtml += `<div class="opt-card">
+        <div style="font-size:13px;font-weight:700;color:#1d4ed8;margin-bottom:10px">
+          Algoritmické rozdělení (snake draft) · nerovnováha: ${optImb.toFixed(3)}
+        </div>`;
+      opt.forEach((g,i)=>{
+        const sc=g.childIds.map(id=>results.find(r=>r.id===id)?.total).filter(s=>s!=null);
+        const mean=sc.length?sc.reduce((a,b)=>a+b,0)/sc.length:null;
+        const names=g.childIds.map(id=>CHILDREN.find(c=>c.id===id)?.name).filter(Boolean).join(", ");
+        anHtml+=`<div class="opt-grp">
+          <div class="opt-grp-name" style="color:${grpColor(i)}">${g.name}${mean!=null?" · "+mean.toFixed(2):""}</div>
+          <div class="opt-names">${names}</div>
+        </div>`;
+      });
+      anHtml += `</div>`;
+    }
+  }
+
+  el.innerHTML = grpHdr + unassignedNote +
+    `<div class="grp-list-hdr">Přiřazení dětí</div>` +
+    childRows + anHtml;
+}
+
+/* ── Group mutations ── */
+window.createGroups = async function(n) {
+  const letters = "ABCDEFGHIJ";
+  userGroups = Array.from({length:n}, (_,i)=>({id:`g${i}`, name:`Skupina ${letters[i]}`, childIds:[]}));
+  await saveGroupsToDb(); renderGroups();
+};
+
+window.addGroup = async function() {
+  const letters = "ABCDEFGHIJ";
+  const id = `g${Date.now()}`;
+  userGroups.push({id, name:`Skupina ${letters[userGroups.length]||"X"}`, childIds:[]});
+  await saveGroupsToDb(); renderGroups();
+};
+
+window.deleteGroup = async function(gid) {
+  userGroups = userGroups.filter(g=>g.id!==gid);
+  await saveGroupsToDb(); renderGroups();
+};
+
+window.renameGroup = async function(gid, name) {
+  const g = userGroups.find(g=>g.id===gid); if(g) g.name=name;
+  await saveGroupsToDb();
+};
+
+window.assignChild = async function(childId, gid) {
+  userGroups.forEach(g=>{ g.childIds=g.childIds.filter(id=>id!==childId); });
+  if (gid) { const g=userGroups.find(g=>g.id===gid); if(g) g.childIds.push(childId); }
+  await saveGroupsToDb(); renderGroups();
+};
+
+window.toggleOptimal = function() { showOptimal=!showOptimal; renderGroups(); };
+
+async function saveGroupsToDb() {
+  try { await fsSet(fsDoc(db,"config","groups"), {groups:userGroups}); }
+  catch(e) { toast("Chyba uložení skupin: "+e.message); }
+}
+
+/* ════════════════════════════════════════════════════════
+   RENDER: SETTINGS
+════════════════════════════════════════════════════════ */
+function renderSettings() {
+  const wTot = Object.values(weights).reduce((a,b)=>a+b,0);
+  const rows = [
+    {key:"physical",  emoji:"💪", label:"Fyzická zdatnost"},
+    {key:"cognitive", emoji:"🧠", label:"Kreativita / Kognitivní"},
+    {key:"patience",  emoji:"🧘", label:"Trpělivost"},
+    {key:"leadership",emoji:"👑", label:"Vůdčí schopnosti"},
+  ];
+  document.getElementById("vSettings").innerHTML = `
+    <div class="sec">
+      <div class="sec-h">⚖️ Váhy disciplín</div>
+      <div class="sec-sub">Změna váhy ovlivní přepočet celého pořadníku na všech zařízeních.</div>
+      ${rows.map(r=>`
+        <div class="fld">
+          <div class="w-row">
+            <label style="margin:0">${r.emoji} ${r.label}</label>
+            <span class="w-val" id="wv_${r.key}">${weights[r.key]}</span>
+          </div>
+          <input class="pts-sl" type="range" min="1" max="10" step="1"
+                 value="${weights[r.key]}" id="ws_${r.key}"
+                 oninput="syncWeight('${r.key}',this.value)">
+        </div>`).join("")}
+      <div class="w-formula" id="wFormula">
+        Celkové skóre = (F×${weights.physical} + K×${weights.cognitive} + T×${weights.patience} + V×${weights.leadership}) / <strong>${wTot}</strong>
+      </div>
+      <button class="btn-full" style="margin-top:14px" onclick="saveWeights()">💾 Uložit váhy</button>
+    </div>`;
+}
+
+window.syncWeight = function(key, val) {
+  const v = Math.min(10,Math.max(1,parseInt(val)||1));
+  document.getElementById(`wv_${key}`).textContent = v;
+  const keys=["physical","cognitive","patience","leadership"];
+  const cur = {};
+  keys.forEach(k=>{ const el=document.getElementById(`ws_${k}`); cur[k]=el?parseInt(el.value)||1:weights[k]; });
+  const tot = Object.values(cur).reduce((a,b)=>a+b,0);
+  document.getElementById("wFormula").innerHTML =
+    `Celkové skóre = (F×${cur.physical} + K×${cur.cognitive} + T×${cur.patience} + V×${cur.leadership}) / <strong>${tot}</strong>`;
+};
+
+window.saveWeights = async function() {
+  const keys=["physical","cognitive","patience","leadership"];
+  const nw={};
+  keys.forEach(k=>{ const el=document.getElementById(`ws_${k}`); nw[k]=el?parseInt(el.value)||1:weights[k]; });
+  try {
+    await fsSet(fsDoc(db,"config","weights"),nw);
+    toast("Váhy uloženy ✓ – pořadník bude přepočítán");
+  } catch(e) { toast("Chyba: "+e.message); }
+};
+
+/* ════════════════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════════════════ */
+let _tt;
+function toast(msg) {
+  const el=document.getElementById("toast");
+  el.textContent=msg; el.classList.add("show");
+  clearTimeout(_tt); _tt=setTimeout(()=>el.classList.remove("show"),2800);
+}
+
+/* ════════════════════════════════════════════════════════
+   START
+════════════════════════════════════════════════════════ */
+function startApp() {
+  syncOnline();
+
+  // Scores listener
+  fsSnap(fsCol(db,"scores"), snap=>{
+    snap.forEach(d=>{allScores[parseInt(d.id)]=d.data();});
+    updateSbar();
+    if(currentView==="home")   renderHome();
+    if(currentView==="lb")     renderLb();
+    if(currentView==="groups") renderGroups();
+  });
+
+  // Weights listener – auto-updates leaderboard on all devices
+  fsSnap(fsDoc(db,"config","weights"), snap=>{
+    if(snap.exists()) weights=snap.data();
+    if(currentView==="lb")       renderLb();
+    if(currentView==="settings") renderSettings();
+  });
+
+  // Groups listener – always use FIXED_GROUPS for structure, Firebase only stores childIds
+  fsSnap(fsDoc(db,"config","groups"), snap=>{
+    const stored = snap.exists() ? (snap.data().groups||[]) : [];
+    userGroups = FIXED_GROUPS.map(fg => {
+      const sg = stored.find(s=>s.id===fg.id);
+      return {...fg, childIds: sg?.childIds||[]};
+    });
+    if(currentView==="groups") renderGroups();
+  });
+
+  setView("home");
+}
+
+(async()=>{
+  try { await initFirebase(); startApp(); }
+  catch(e) {
+    console.error(e);
+    document.getElementById("sbar").textContent="⚠ Chyba Firebase: "+e.message;
+  }
+})();
+</script>
+</body>
+</html>
