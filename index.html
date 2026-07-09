@@ -268,6 +268,25 @@ const FB_CFG = {
 };
 
 /* ════════════════════════════════════════════════════════
+   LOCAL STORAGE FALLBACK
+════════════════════════════════════════════════════════ */
+const LS_KEY = "ts_data";
+
+function saveToLocalStorage() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify({scores:allScores, weights, groups:userGroups})); }
+  catch(e) {}
+}
+
+function loadFromLocalStorage() {
+  try {
+    const d = JSON.parse(localStorage.getItem(LS_KEY)||"{}");
+    if (d.scores)  allScores  = d.scores;
+    if (d.weights) weights    = d.weights;
+    if (d.groups && d.groups.length)  userGroups = d.groups;
+  } catch(e) {}
+}
+
+/* ════════════════════════════════════════════════════════
    STATE
 ════════════════════════════════════════════════════════ */
 let db, fsSet, fsDoc, fsCol, fsSnap;
@@ -299,12 +318,13 @@ async function doSave() {
   const childId = selectedId; if (!childId) return;
   const sc = collectFormData();
   allScores[childId] = sc; updateSbar();
+  saveToLocalStorage();
   try {
     await fsSet(fsDoc(db, "scores", String(childId)), sc);
     setSaveIndicator("✓", navigator.onLine ? "Uloženo" : "Uloženo offline", "var(--ok)");
     setTimeout(() => setSaveIndicator("", "", ""), 2500);
   } catch(e) {
-    setSaveIndicator("✗", "Chyba uložení", "var(--err)");
+    setSaveIndicator("✓", "Uloženo lokálně", "var(--warn)");
   }
 }
 window.doSave = doSave;
@@ -811,8 +831,9 @@ window.assignChild = async function(childId, gid) {
 window.toggleOptimal = function() { showOptimal=!showOptimal; renderGroups(); };
 
 async function saveGroupsToDb() {
+  saveToLocalStorage();
   try { await fsSet(fsDoc(db,"config","groups"), {groups:userGroups}); }
-  catch(e) { toast("Chyba uložení skupin: "+e.message); }
+  catch(e) { toast("Skupiny uloženy lokálně"); }
 }
 
 /* ════════════════════════════════════════════════════════
@@ -862,10 +883,12 @@ window.saveWeights = async function() {
   const keys=["physical","cognitive","patience","leadership"];
   const nw={};
   keys.forEach(k=>{ const el=document.getElementById(`ws_${k}`); nw[k]=el?parseInt(el.value)||1:weights[k]; });
+  weights = nw;
+  saveToLocalStorage();
   try {
     await fsSet(fsDoc(db,"config","weights"),nw);
     toast("Váhy uloženy ✓ – pořadník bude přepočítán");
-  } catch(e) { toast("Chyba: "+e.message); }
+  } catch(e) { toast("Váhy uloženy lokálně"); }
 };
 
 /* ════════════════════════════════════════════════════════
@@ -891,6 +914,7 @@ function startApp() {
   // Scores listener
   fsSnap(fsCol(db,"scores"), snap=>{
     snap.forEach(d=>{allScores[parseInt(d.id)]=d.data();});
+    saveToLocalStorage();
     updateSbar();
     if(currentView==="home")   renderHome();
     if(currentView==="lb")     renderLb();
@@ -900,6 +924,7 @@ function startApp() {
   // Weights listener – auto-updates leaderboard on all devices
   fsSnap(fsDoc(db,"config","weights"), snap=>{
     if(snap.exists()) weights=snap.data();
+    saveToLocalStorage();
     if(currentView==="lb")       renderLb();
     if(currentView==="settings") renderSettings();
   }, onFbError);
@@ -911,6 +936,7 @@ function startApp() {
       const sg = stored.find(s=>s.id===fg.id);
       return {...fg, childIds: sg?.childIds||[]};
     });
+    saveToLocalStorage();
     if(currentView==="groups") renderGroups();
   }, onFbError);
 
@@ -918,10 +944,12 @@ function startApp() {
 }
 
 (async()=>{
+  loadFromLocalStorage();
   try { await initFirebase(); startApp(); }
   catch(e) {
     console.error(e);
-    document.getElementById("sbar").textContent="⚠ Chyba Firebase: "+e.message;
+    document.getElementById("sbar").textContent="⚠ Offline – data uložena lokálně";
+    setView("home");
   }
 })();
 </script>
