@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maketa – přehled všech funkcí</title>
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:#f2ede6; --card:#fff; --dark:#1b3a0d; --mid:#375f27;
+  --light:#5d9944; --accent:#c97a08; --text:#1e1e1e; --muted:#6b7280;
+  --border:#e0d9d0; --warn:#d97706; --ok:#16a34a; --err:#dc2626;
+}
+body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+       background:#e5e7eb; color:var(--text); padding:20px; }
+
+h1.page-title { text-align:center; font-size:20px; color:#374151; margin-bottom:6px; }
+.page-sub { text-align:center; font-size:13px; color:#6b7280; margin-bottom:28px; }
+
+/* Phone frame */
+.screens { display:flex; gap:20px; flex-wrap:wrap; justify-content:center; }
+.phone { background:var(--bg); border-radius:20px; overflow:hidden; width:340px;
+         box-shadow:0 8px 30px rgba(0,0,0,.18); flex-shrink:0; }
+.phone-label { text-align:center; font-size:12px; font-weight:700; color:#374151;
+               text-transform:uppercase; letter-spacing:.6px; margin-bottom:8px; }
+
+/* header */
+.hdr { background:var(--dark);color:#fff;display:flex;align-items:center;
+       gap:8px;padding:0 14px;height:50px; }
+.hdr-title { font-size:15px;font-weight:700;flex:1; }
+.hdr-back  { background:rgba(255,255,255,.15);border:none;color:#fff;width:36px;height:36px;
+              border-radius:8px;font-size:18px;display:flex;align-items:center;justify-content:center; }
+.hdr-gear  { background:rgba(255,255,255,.12);border:none;color:rgba(255,255,255,.8);
+              width:32px;height:32px;border-radius:8px;font-size:14px;display:flex;align-items:center;justify-content:center; }
+
+/* nav */
+.nav { display:flex;background:var(--mid); }
+.nav-btn { flex:1;background:none;border:none;color:rgba(255,255,255,.55);font-size:11px;
+           font-weight:600;padding:11px 4px;border-bottom:3px solid transparent; }
+.nav-btn.active { color:#fff;border-bottom-color:var(--accent); }
+
+/* sbar */
+.sbar { background:var(--mid);color:rgba(255,255,255,.75);text-align:center;font-size:11px;padding:5px 14px; }
+
+/* content area */
+.content { padding:10px 12px 20px;overflow:hidden; }
+
+/* cards */
+.c-card { background:var(--card);border-radius:12px;padding:11px 14px;margin-bottom:6px;
+          display:flex;align-items:center;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.07); }
+.ava { width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
+       justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0; }
+.ava-0{background:#9ca3af;} .ava-p{background:var(--warn);} .ava-ok{background:var(--ok);}
+.ci { flex:1;min-width:0; }
+.ci-name { font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.ci-sub  { font-size:11px;color:var(--muted);margin-top:1px; }
+.ci-stat { font-size:11px;color:var(--muted);flex-shrink:0; }
+
+/* form */
+.sec { background:var(--card);border-radius:12px;padding:13px;margin-bottom:10px;
+       box-shadow:0 1px 3px rgba(0,0,0,.07); }
+.sec-h   { font-size:13px;font-weight:700;color:var(--dark); }
+.sec-sub { font-size:11px;color:var(--muted);margin-top:2px;margin-bottom:12px; }
+.fld     { margin-bottom:12px; }
+.fld label { font-size:11px;font-weight:600;display:block;margin-bottom:5px; }
+.t-row { display:flex;align-items:flex-end;gap:5px; }
+.t-col { display:flex;flex-direction:column;align-items:center;gap:3px; }
+.t-in  { width:62px;padding:8px 4px;border:2px solid var(--border);border-radius:8px;
+          font-size:18px;font-weight:700;text-align:center;background:#fff; }
+.t-lbl { font-size:9px;color:var(--muted);text-transform:uppercase; }
+.t-sep { font-size:20px;font-weight:700;color:var(--muted);padding-bottom:14px; }
+.save-ind { font-size:11px;color:var(--ok);text-align:right;margin-bottom:4px; }
+.btn-full { width:100%;padding:13px;background:var(--dark);color:#fff;border:none;
+            border-radius:11px;font-size:13px;font-weight:700; }
+.btn-sec  { padding:8px 14px;background:#fff;color:var(--dark);border:2px solid var(--dark);
+            border-radius:9px;font-size:12px;font-weight:700; }
+.pts-row { display:flex;align-items:center;gap:10px; }
+.pts-in  { width:54px;padding:8px 4px;border:2px solid var(--border);border-radius:8px;
+            font-size:18px;font-weight:700;text-align:center;background:#fff; }
+.pts-sl  { flex:1;height:8px;border-radius:4px;background:linear-gradient(to right,var(--light) 70%,var(--border) 70%);
+           -webkit-appearance:none;outline:none; }
+.pts-sl::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+  background:var(--mid);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+
+/* leaderboard */
+.lb-chip { display:inline-flex;align-items:center;gap:5px;background:#f0fdf4;
+           border:1.5px solid var(--ok);border-radius:20px;padding:4px 10px;
+           font-size:11px;font-weight:600;color:#15803d;margin-bottom:10px; }
+.lb-card { background:var(--card);border-radius:12px;padding:11px 14px;margin-bottom:6px;
+           display:flex;align-items:center;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.07); }
+.lb-card.dim { opacity:.4; }
+.medal { width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+         justify-content:center;font-size:14px;font-weight:800;flex-shrink:0; }
+.m1{background:#fbbf24;color:#78350f;} .m2{background:#d1d5db;color:#374151;}
+.m3{background:#cd7f32;color:#fff;}    .mn{background:#f3f4f6;color:#6b7280;font-size:11px;}
+.lb-info { flex:1;min-width:0; }
+.lb-name { font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.lb-det  { font-size:10px;color:var(--muted);margin-top:2px; }
+.lb-tot  { font-size:20px;font-weight:800;color:var(--dark);line-height:1; }
+.lb-max  { font-size:10px;color:var(--muted); }
+.lb-sep  { display:flex;align-items:center;gap:6px;margin:10px 0 8px;
+           font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px; }
+.lb-sep::before,.lb-sep::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* groups */
+.grp-pill { display:inline-flex;align-items:center;gap:5px;border-radius:16px;
+            padding:4px 10px;font-size:11px;font-weight:700;margin:0 4px 6px 0; }
+.grp-child-row { background:var(--card);border-radius:10px;padding:9px 12px;margin-bottom:5px;
+                 display:flex;align-items:center;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,.06); }
+.grp-btns { display:flex;gap:4px;flex-shrink:0; }
+.grp-btn  { width:26px;height:26px;border-radius:50%;border:2px solid var(--border);
+             font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center; }
+.grp-btn.on { color:#fff; }
+.an-card  { background:var(--card);border-radius:11px;padding:11px 13px;margin-bottom:6px;
+             border-left:4px solid;box-shadow:0 1px 3px rgba(0,0,0,.07); }
+.an-bar-wrap { height:6px;background:var(--border);border-radius:3px;margin:6px 0; }
+.an-bar   { height:6px;border-radius:3px; }
+.swap-card{ background:#f0fdf4;border:1.5px solid var(--ok);border-radius:10px;
+             padding:9px 11px;margin-bottom:5px;font-size:11px; }
+.imb-card { background:var(--card);border-radius:11px;padding:10px 13px;margin-bottom:8px;
+             display:flex;align-items:center;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.07); }
+
+/* settings */
+.w-row  { display:flex;justify-content:space-between;align-items:center;margin-bottom:5px; }
+.w-val  { font-size:18px;font-weight:800;color:var(--dark); }
+.w-form { background:#f9f7f3;border-radius:7px;padding:9px 11px;font-size:10px;
+           color:var(--muted);margin-top:10px;line-height:1.6; }
+  </style>
+</head>
+<body>
+
+<h1 class="page-title">🏕 Tábor 2026 – přehled funkcí</h1>
+<p class="page-sub">Maketa všech obrazovek aplikace s ukázkovými daty</p>
+
+<div class="screens">
+
+<!-- ══ 1. SEZNAM ÚČASTNÍKŮ ══════════════════════════════ -->
+<div>
+  <div class="phone-label">1 · Účastníci</div>
+  <div class="phone">
+    <div class="hdr"><div class="hdr-title">Tábor 2026</div><div class="hdr-gear">⚙</div></div>
+    <div class="nav">
+      <button class="nav-btn active">👦 Účastníci</button>
+      <button class="nav-btn">🏆 Výsledky</button>
+      <button class="nav-btn">👥 Skupiny</button>
+    </div>
+    <div class="sbar">Hotovo: 18 / 27 dětí</div>
+    <div class="content">
+      <div class="c-card"><div class="ava ava-ok">MP</div><div class="ci"><div class="ci-name">Mariana Pleskotová</div><div class="ci-sub">12 let</div></div><div class="ci-stat">✓ Hotovo</div></div>
+      <div class="c-card"><div class="ava ava-ok">EŘ</div><div class="ci"><div class="ci-name">Eva Řačáková</div><div class="ci-sub">12 let</div></div><div class="ci-stat">✓ Hotovo</div></div>
+      <div class="c-card"><div class="ava ava-ok">ZG</div><div class="ci"><div class="ci-name">Zora Gajdošová</div><div class="ci-sub">12 let</div></div><div class="ci-stat">✓ Hotovo</div></div>
+      <div class="c-card"><div class="ava ava-p">KV</div><div class="ci"><div class="ci-name">Karolína Vaňková</div><div class="ci-sub">11 let</div></div><div class="ci-stat">6/9</div></div>
+      <div class="c-card"><div class="ava ava-p">AG</div><div class="ci"><div class="ci-name">Agáta Gajdošová</div><div class="ci-sub">11 let</div></div><div class="ci-stat">4/9</div></div>
+      <div class="c-card"><div class="ava ava-0">VŠ</div><div class="ci"><div class="ci-name">Vilém Španihel</div><div class="ci-sub">10 let</div></div><div class="ci-stat">Nezačato</div></div>
+      <div class="c-card"><div class="ava ava-0">JH</div><div class="ci"><div class="ci-name">Jorina Hakl</div><div class="ci-sub">7 let</div></div><div class="ci-stat">Nezačato</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 2. ZÁZNAM VÝSLEDKŮ (AUTO-SAVE) ══════════════════ -->
+<div>
+  <div class="phone-label">2 · Výsledky dítěte + auto-save</div>
+  <div class="phone">
+    <div class="hdr">
+      <div class="hdr-back">←</div>
+      <div class="hdr-title">Mariana Pleskotová</div>
+      <div class="hdr-gear">⚙</div>
+    </div>
+    <div class="sbar">Hotovo: 18 / 27 dětí</div>
+    <div class="content">
+      <div class="sec">
+        <div class="sec-h">💪 Fyzická zdatnost</div>
+        <div class="sec-sub">Čas – méně je lepší · váha 5</div>
+        <div class="fld"><label>Kořeny a zával</label>
+          <div class="t-row"><div class="t-col"><div class="t-in">1</div><span class="t-lbl">min</span></div>
+          <span class="t-sep">:</span><div class="t-col"><div class="t-in">24.3</div><span class="t-lbl">sek</span></div></div>
+        </div>
+        <div class="fld"><label>Pavučina</label>
+          <div class="t-row"><div class="t-col"><div class="t-in">2</div><span class="t-lbl">min</span></div>
+          <span class="t-sep">:</span><div class="t-col"><div class="t-in">08.0</div><span class="t-lbl">sek</span></div></div>
+        </div>
+        <div class="fld"><label>Nebezpečné plyny</label>
+          <div class="t-row"><div class="t-col"><div class="t-in">0</div><span class="t-lbl">min</span></div>
+          <span class="t-sep">:</span><div class="t-col"><div class="t-in">47.2</div><span class="t-lbl">sek</span></div></div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-h">🧘 Trpělivost</div>
+        <div class="sec-sub">Body 1–10 · váha 3</div>
+        <div class="pts-row">
+          <input type="range" class="pts-sl" min="1" max="10" value="8" style="pointer-events:none">
+          <div class="pts-in">8</div>
+        </div>
+      </div>
+      <div class="save-ind">✓ Uloženo automaticky</div>
+      <div style="display:flex;justify-content:flex-end">
+        <button class="btn-sec">💾 Uložit teď</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 3. PRŮBĚŽNÝ POŘADNÍK ═════════════════════════════ -->
+<div>
+  <div class="phone-label">3 · Průběžné výsledky</div>
+  <div class="phone">
+    <div class="hdr"><div class="hdr-title">Výsledky</div><div class="hdr-gear">⚙</div></div>
+    <div class="nav">
+      <button class="nav-btn">👦 Účastníci</button>
+      <button class="nav-btn active">🏆 Výsledky</button>
+      <button class="nav-btn">👥 Skupiny</button>
+    </div>
+    <div class="sbar">Hotovo: 18 / 27 dětí</div>
+    <div class="content">
+      <div class="lb-chip">📊 Průběžné výsledky &nbsp;·&nbsp; 18 / 27 ohodnoceno</div>
+      <div class="lb-card"><div class="medal m1">🥇</div><div class="lb-info"><div class="lb-name">Mariana Pleskotová</div><div class="lb-det">12 let · 💪8.9 · 🧠9.1 · 🧘8 · 👑9</div></div><div style="text-align:right"><div class="lb-tot">8.71</div><div class="lb-max">/ 10</div></div></div>
+      <div class="lb-card"><div class="medal m2">🥈</div><div class="lb-info"><div class="lb-name">Eva Řačáková</div><div class="lb-det">12 let · 💪8.2 · 🧠8.5 · 🧘9 · 👑8</div></div><div style="text-align:right"><div class="lb-tot">8.39</div><div class="lb-max">/ 10</div></div></div>
+      <div class="lb-card"><div class="medal m3">🥉</div><div class="lb-info"><div class="lb-name">Terezie Makovská</div><div class="lb-det">11 let · 💪7.8 · 🧠8.0 · 🧘8 · 👑7</div></div><div style="text-align:right"><div class="lb-tot">7.87</div><div class="lb-max">/ 10</div></div></div>
+      <div class="lb-card"><div class="medal mn">4</div><div class="lb-info"><div class="lb-name">Zora Gajdošová</div><div class="lb-det">12 let · 💪7.1 · 🧠7.4 · 🧘7 · 👑8</div></div><div style="text-align:right"><div class="lb-tot">7.31</div><div class="lb-max">/ 10</div></div></div>
+      <div class="lb-sep">Čeká na výsledky (9)</div>
+      <div class="lb-card dim"><div class="medal mn">…</div><div class="lb-info"><div class="lb-name">Karolína Vaňková</div><div class="lb-det">11 let · 6/9 disciplín</div></div><div style="text-align:right"><div class="lb-tot" style="color:var(--muted)">–</div><div class="lb-max">/ 10</div></div></div>
+      <div class="lb-card dim"><div class="medal mn">…</div><div class="lb-info"><div class="lb-name">Vilém Španihel</div><div class="lb-det">10 let · Nezačato</div></div><div style="text-align:right"><div class="lb-tot" style="color:var(--muted)">–</div><div class="lb-max">/ 10</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 4. SKUPINY + ANALÝZA ══════════════════════════════ -->
+<div>
+  <div class="phone-label">4 · Skupiny a analýza</div>
+  <div class="phone">
+    <div class="hdr"><div class="hdr-title">Skupiny</div><div class="hdr-gear">⚙</div></div>
+    <div class="nav">
+      <button class="nav-btn">👦 Účastníci</button>
+      <button class="nav-btn">🏆 Výsledky</button>
+      <button class="nav-btn active">👥 Skupiny</button>
+    </div>
+    <div class="sbar">Hotovo: 18 / 27 dětí</div>
+    <div class="content">
+      <!-- Group pills -->
+      <div style="margin-bottom:10px">
+        <span class="grp-pill" style="background:#dc262618;border:1.5px solid #dc2626;color:#dc2626">● Červení &nbsp; 7d · 7.82</span>
+        <span class="grp-pill" style="background:#16a34a18;border:1.5px solid #16a34a;color:#16a34a">● Zelení &nbsp; 7d · 7.21</span>
+        <span class="grp-pill" style="background:#2563eb18;border:1.5px solid #2563eb;color:#2563eb">● Modří &nbsp; 7d · 8.44</span>
+        <span class="grp-pill" style="background:#f59e0b18;border:1.5px solid #f59e0b;color:#b45309">● Žlutí &nbsp; 6d · 7.58</span>
+      </div>
+      <!-- Children assignment -->
+      <div class="grp-child-row">
+        <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Mariana Pleskotová</div><div style="font-size:10px;color:var(--muted)">12 let · 8.71</div></div>
+        <div class="grp-btns">
+          <div class="grp-btn on" style="background:#dc2626;border-color:#dc2626">Č</div>
+          <div class="grp-btn" style="color:#16a34a;border-color:#16a34a80">Z</div>
+          <div class="grp-btn" style="color:#2563eb;border-color:#2563eb80">M</div>
+          <div class="grp-btn" style="color:#b45309;border-color:#f59e0b80">Ž</div>
+        </div>
+      </div>
+      <div class="grp-child-row">
+        <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600">Eva Řačáková</div><div style="font-size:10px;color:var(--muted)">12 let · 8.39</div></div>
+        <div class="grp-btns">
+          <div class="grp-btn" style="color:#dc2626;border-color:#dc262680">Č</div>
+          <div class="grp-btn" style="color:#16a34a;border-color:#16a34a80">Z</div>
+          <div class="grp-btn on" style="background:#2563eb;border-color:#2563eb">M</div>
+          <div class="grp-btn" style="color:#b45309;border-color:#f59e0b80">Ž</div>
+        </div>
+      </div>
+      <div class="grp-child-row">
+        <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600">Jorina Hakl</div><div style="font-size:10px;color:var(--muted)">7 let · 4.12</div></div>
+        <div class="grp-btns">
+          <div class="grp-btn" style="color:#dc2626;border-color:#dc262680">Č</div>
+          <div class="grp-btn on" style="background:#16a34a;border-color:#16a34a">Z</div>
+          <div class="grp-btn" style="color:#2563eb;border-color:#2563eb80">M</div>
+          <div class="grp-btn" style="color:#b45309;border-color:#f59e0b80">Ž</div>
+        </div>
+      </div>
+      <!-- Analysis -->
+      <div style="margin:12px 0 8px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-top:1px solid var(--border);padding-top:10px">Analýza</div>
+      <div class="an-card" style="border-left-color:#dc2626"><div style="font-size:12px;font-weight:700;color:#dc2626">Červení · 7.82</div><div class="an-bar-wrap"><div class="an-bar" style="width:78%;background:#dc2626"></div></div></div>
+      <div class="an-card" style="border-left-color:#16a34a"><div style="font-size:12px;font-weight:700;color:#16a34a">Zelení · 7.21</div><div class="an-bar-wrap"><div class="an-bar" style="width:72%;background:#16a34a"></div></div></div>
+      <div class="an-card" style="border-left-color:#2563eb"><div style="font-size:12px;font-weight:700;color:#2563eb">Modří · 8.44</div><div class="an-bar-wrap"><div class="an-bar" style="width:84%;background:#2563eb"></div></div></div>
+      <div class="an-card" style="border-left-color:#f59e0b"><div style="font-size:12px;font-weight:700;color:#b45309">Žlutí · 7.58</div><div class="an-bar-wrap"><div class="an-bar" style="width:76%;background:#f59e0b"></div></div></div>
+      <div class="imb-card"><span style="font-size:20px">🟡</span><div><div style="font-size:12px;font-weight:700">Nerovnováha: 0.502</div><div style="font-size:10px;color:var(--muted)">Mírná nerovnováha – doporučuji úpravy</div></div></div>
+      <div class="swap-card"><div style="font-weight:700;color:#15803d;margin-bottom:3px">Výměna 1</div>↔ <b>Eva Řačáková</b> (Modří) ⟷ <b>Jorina Hakl</b> (Zelení)<div style="color:var(--ok);margin-top:3px;font-weight:600">Zlepší rovnováhu o 0.291 bodu</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 5. NASTAVENÍ VAH ══════════════════════════════════ -->
+<div>
+  <div class="phone-label">5 · Nastavení vah</div>
+  <div class="phone">
+    <div class="hdr">
+      <div class="hdr-back">←</div>
+      <div class="hdr-title">Nastavení</div>
+      <div class="hdr-gear">⚙</div>
+    </div>
+    <div class="sbar">Hotovo: 18 / 27 dětí</div>
+    <div class="content">
+      <div class="sec">
+        <div class="sec-h">⚖️ Váhy disciplín</div>
+        <div class="sec-sub" style="margin-bottom:14px">Změna přepočítá pořadník na všech zařízeních.</div>
+        <div class="fld">
+          <div class="w-row"><label style="margin:0">💪 Fyzická zdatnost</label><span class="w-val">5</span></div>
+          <input type="range" class="pts-sl" min="1" max="10" value="5" style="pointer-events:none">
+        </div>
+        <div class="fld">
+          <div class="w-row"><label style="margin:0">🧠 Kreativita / Kognitivní</label><span class="w-val">4</span></div>
+          <input type="range" class="pts-sl" min="1" max="10" value="4" style="pointer-events:none;background:linear-gradient(to right,var(--light) 33%,var(--border) 33%)">
+        </div>
+        <div class="fld">
+          <div class="w-row"><label style="margin:0">🧘 Trpělivost</label><span class="w-val">3</span></div>
+          <input type="range" class="pts-sl" min="1" max="10" value="3" style="pointer-events:none;background:linear-gradient(to right,var(--light) 22%,var(--border) 22%)">
+        </div>
+        <div class="fld">
+          <div class="w-row"><label style="margin:0">👑 Vůdčí schopnosti</label><span class="w-val">3</span></div>
+          <input type="range" class="pts-sl" min="1" max="10" value="3" style="pointer-events:none;background:linear-gradient(to right,var(--light) 22%,var(--border) 22%)">
+        </div>
+        <div class="w-form">Celkové skóre = (F×5 + K×4 + T×3 + V×3) / <strong>15</strong></div>
+        <button class="btn-full" style="margin-top:12px">💾 Uložit váhy</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /screens -->
+
+<p style="text-align:center;margin-top:28px;font-size:12px;color:#9ca3af">
+  Maketa · data jsou fiktivní · <a href="index.html" style="color:#375f27;font-weight:600">→ Otevřít živou aplikaci</a>
+</p>
+
+</body>
+</html>
